@@ -1,0 +1,8 @@
+downloads/
+llama-bin-cuda*/
+models/
+*.log
+*.zip
+*.gguf
+*.tmp
+*.downloadInProgress
