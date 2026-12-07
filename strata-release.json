@@ -1,0 +1,15 @@
+{
+  "release": "0.2.26",
+  "terminal_version": "0.1.74",
+  "feed": "https://github.com/Niko1221/Strata/releases/download/v0.2.26",
+  "installer_sha256": "231b6323ecd99b42ac645056a9c5d162b2e1610ad6d4a8956b24de996c86dde9",
+  "engine": {
+    "name": "strata-q4-lite-0.1.74-windows-x86_64-cuda-cuda13.tar.gz",
+    "sha256": "11ed1b77d2142d684bb708d76c8168f39290473fb99845c8091d799025c708dd"
+  },
+  "mtp": {
+    "path": "MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf",
+    "size": 2006805984,
+    "sha256": "397b01d27efe1fc0f3f53bafb33f9d4f065cb1c22d7e4b5d042823e03b571f89"
+  }
+}

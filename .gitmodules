@@ -1,0 +1,4 @@
+[submodule "experiments/qwen38-27b-rtx3090"]
+	path = experiments/qwen38-27b-rtx3090
+	url = https://github.com/syv-ai/qwen38-27b-rtx3090.git
+	ignore = untracked

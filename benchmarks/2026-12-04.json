@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-04",
+  "hardware": { "gpu": "NVIDIA RTX 3090 24 GB", "cpu": "Intel Core i9-14900KF", "ram_gib": 128 },
+  "model_manifest": "../qwen4-model.json",
+  "versions": { "llama_cpp": "b12992 CUDA 13.5", "strata": "0.2.26", "strata_engine": "0.1.74 CUDA 13" },
+  "comparison": {
+    "prompt_tokens": 32742,
+    "generated_tokens": 4096,
+    "reasoning": "off",
+    "cached_tokens": 0,
+    "runs_per_configuration": 1,
+    "runs": [
+      { "engine": "llama.cpp", "mtp": "embedded Q5_K, depth 2", "prefill_tps": 2932.354, "generation_tps": 119.7139704, "wall_seconds": 45.6978176 },
+      { "engine": "Strata", "mtp": "off; suffix lookup speculation still enabled", "prefill_tps": 3709.5, "generation_tps": 177.9, "wall_seconds": 31.8752709, "draft_accepted": 525, "draft_proposed": 1211 },
+      { "engine": "Strata", "mtp": "Q8_0, depth 3", "prefill_tps": 3746.1, "generation_tps": 209.7, "wall_seconds": 28.2903313, "draft_accepted": 1988, "draft_proposed": 2554 }
+    ]
+  },
+  "context_test": {
+    "engine": "Strata, MTP Q8_0 depth 3",
+    "configured_context": 262144,
+    "prompt_tokens": 257822,
+    "generated_tokens": 4096,
+    "total_tokens": 261918,
+    "cached_tokens": 0,
+    "reasoning": "high",
+    "reasoning_budget_for_this_request_only": 1024,
+    "prefill_tps": 3071.7,
+    "prefill_seconds": 83.9345,
+    "generation_tps": 178.0,
+    "generation_seconds": 22.9084,
+    "wall_seconds": 108.708696,
+    "output_tokens_per_wall_second": 37.6787,
+    "recall": { "needle_token_positions_approx": [2643, 128023, 253401], "correct": 3, "total": 3 },
+    "peak_vram_mib": 23664,
+    "min_free_vram_mib": 659,
+    "min_free_ram_gib": 74.44,
+    "finish_reason": "length"
+  },
+  "limitations": [
+    "One run per case on one computer; these results are not a hardware-independent speed guarantee.",
+    "Generation TPS excludes prompt processing. Compare wall time separately.",
+    "Long-context recall used three unique codes, not a general quality evaluation.",
+    "Thinking tokens count toward generation; the 262K test did not produce 4096 visible answer tokens.",
+    "The advertised 1M context was not tested locally."
+  ]
+}

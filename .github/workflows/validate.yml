@@ -1,0 +1,10 @@
+name: Validate Windows scripts
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  validate:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate with Windows PowerShell 5.1
+        shell: powershell
+        run: ./scripts/validate.ps1

@@ -1,0 +1,9 @@
+services:
+  prepare:
+    image: ghcr.io/syv-ai/hyperqwen:sha-95ac251
+  single:
+    image: ghcr.io/syv-ai/hyperqwen:sha-95ac251
+    restart: "no"
+  batch:
+    image: ghcr.io/syv-ai/hyperqwen:sha-95ac251
+    restart: "no"
