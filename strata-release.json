@@ -11,5 +11,10 @@
     "path": "MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf",
     "size": 2006805984,
     "sha256": "397b01d27efe1fc0f3f53bafb33f9d4f065cb1c22d7e4b5d042823e03b571f89"
+  },
+  "vision": {
+    "path": "mmproj-BF16.gguf",
+    "size": 902822144,
+    "sha256": "db3ccef727493272bd338ca87a3e186caaf5fe442118de1c561f7e07ac15a70e"
   }
 }

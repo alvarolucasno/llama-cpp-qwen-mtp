@@ -1,4 +1,4 @@
-param([switch] $Plan)
+param([switch] $Plan, [switch] $WithVision)
 $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot "scripts/common.ps1")
 $root = $PSScriptRoot
@@ -20,8 +20,10 @@ $targets = @(
     @{ Path = (Join-Path $mtp 'experts.bin'); Size = [long]855638016 }
 )
 foreach ($file in $model.files) { $targets += @{ Path = (Join-Path $folder $file.name); Size = [long]$file.size } }
+$spaceTargets = @($targets)
+if ($WithVision) { $spaceTargets += @{ Path = (Join-Path $folder $release.vision.path); Size = [long]$release.vision.size } }
 [long] $needed = 3GB # Space left for the OS and small preparation files.
-foreach ($target in $targets) {
+foreach ($target in $spaceTargets) {
     if (-not (Test-Path -LiteralPath $target.Path)) { $needed += $target.Size }
     elseif ((Get-Item -LiteralPath $target.Path).Length -ne $target.Size) {
         # Conversion tools may need to rewrite an interrupted output.
@@ -36,7 +38,7 @@ Write-Host ("Strata {0}, terminal/engine {1}, Qwen4 {2}, MTP Q8_0." -f $release.
 Write-Host ("Estimated additional space including reserve: {0:N1} GiB; free: {1:N1} GiB." -f ($needed / 1GB), ($free / 1GB))
 if ($Plan) {
     Write-Host "Plan only: no downloads, configuration changes or server startup."
-    $targets | ForEach-Object { [pscustomobject]@{ Path = $_.Path; Present = (Test-Path -LiteralPath $_.Path); ExpectedBytes = $_.Size } }
+    $spaceTargets | ForEach-Object { [pscustomobject]@{ Path = $_.Path; Present = (Test-Path -LiteralPath $_.Path); ExpectedBytes = $_.Size } }
     return
 }
 if (-not [Environment]::Is64BitProcess -or [Environment]::OSVersion.Platform -ne 'Win32NT') {
@@ -125,4 +127,5 @@ foreach ($target in $targets) {
     }
 }
 & (Join-Path $root 'configure-strata-qwen4.ps1')
+if ($WithVision) { & (Join-Path $root 'enable-strata-vision.ps1') }
 Write-Host 'Ready. Start with .\start-strata-qwen4.cmd; open http://127.0.0.1:8080.'

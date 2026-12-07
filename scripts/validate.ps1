@@ -34,6 +34,7 @@ New-Item -ItemType Directory -Path (Join-Path $testRoot 'scripts') | Out-Null
 Copy-Item -LiteralPath (Join-Path $root 'scripts/common.ps1') -Destination (Join-Path $testRoot 'scripts')
 $beforeFiles = @(Get-ChildItem -LiteralPath $testRoot -Recurse -File).Count
 & (Join-Path $testRoot 'setup-strata-qwen4.ps1') -Plan | Out-Null
+& (Join-Path $testRoot 'setup-strata-qwen4.ps1') -Plan -WithVision | Out-Null
 if (@(Get-ChildItem -LiteralPath $testRoot -Recurse -File).Count -ne $beforeFiles) { throw 'Plan mode wrote files.' }
 foreach ($case in @('32k', '262k')) {
     $request = Get-Content -LiteralPath (Join-Path $root "benchmarks/requests/$case.json") -Raw -Encoding UTF8 | ConvertFrom-Json

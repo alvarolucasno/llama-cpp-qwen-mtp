@@ -17,6 +17,7 @@ O script mostra a estimativa de espaço adicional e reutiliza os arquivos prepar
 Os dois GGUF originais somam **29,84 GiB**; a preparação acrescenta um trunk de
 18,55 GiB, um pack de aproximadamente 0,75 GiB e o runtime MTP de aproximadamente
 1,87 GiB. Há downloads temporários e o motor. Nenhum modelo ou binário está no Git.
+O suporte opcional a imagens acrescenta um projetor de 903 MB.
 
 ## Começar a partir de um clone novo
 
@@ -83,7 +84,7 @@ sem redistribuir seus executáveis ou pesos.
 | Contexto total | 262.144 tokens, incluindo entrada, raciocínio e resposta |
 | Cache KV | int8; 32.768 tokens residentes na GPU e restante na RAM |
 | Raciocínio | high |
-| Loop / visão | desligados / não configurada |
+| Loop / visão | desligado / opcional, veja abaixo |
 | Host / porta | 127.0.0.1 / 8080 |
 | Paralelismo | 1 |
 
@@ -104,6 +105,41 @@ O setup preserva um JSON já existente. Um perfil com o mesmo nome pertencente a
 outro clone gera erro, sem sobrescrevê-lo; `configure-strata-qwen4.ps1 -Profile outro-nome`
 e `start-strata-qwen4.ps1 -Profile outro-nome` permitem usar um nome diferente.
 Para parar esse outro perfil, use `strata.cmd runtime stop --profile outro-nome --wait 60`.
+
+## Habilitar leitura de imagens
+
+O Qwen4 é multimodal, mas o perfil padrão começa somente com texto. O aviso
+**Pictures are off** aparece quando o projetor visual não foi configurado.
+Para habilitar em uma instalação existente:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\enable-strata-vision.ps1 -Restart
+```
+
+O script baixa o `mmproj-BF16.gguf` da mesma revisão do modelo, confere o SHA-256,
+salva uma cópia da configuração anterior em `out/vision-config-backups/` e ativa
+o leitor `strata-vision` do motor instalado. `-Restart` aplica a mudança ao perfil
+`qwen4-mtp-high`, com verificação da revisão, instância e hash do arquivo.
+Sem essa opção, apenas prepara a configuração.
+
+O leitor usa **CPU**, até **1.024 tokens por imagem** e no máximo 16 threads,
+para preservar a VRAM do modelo, do MTP e do contexto de 262K. Imagens levam tempo
+adicional para serem processadas. `-ImageTokens 2048` permite testar mais detalhe
+em troca de mais processamento; `-Threads` ajusta o uso da CPU.
+
+Em um clone novo, a preparação completa com visão pode ser feita diretamente:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup-strata-qwen4.ps1 -WithVision
+.\start-strata-qwen4.cmd
+```
+
+Após o servidor ficar pronto, atualize a página do chat para que ela reconheça a
+nova capacidade. `GET /health` deve retornar `images: true`, e `/v1/models` deve
+anunciar `image` nas modalidades de entrada. A API recebe imagens no formato OpenAI
+`image_url`, inclusive data URLs em base64, em `messages[].content`.
+`configure-strata-qwen4.ps1 -Force` restaura o template somente texto; para voltar
+a usar visão, execute o script de habilitação novamente.
 
 ## Chamar a API
 
