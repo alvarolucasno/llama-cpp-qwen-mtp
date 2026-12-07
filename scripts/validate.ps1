@@ -24,6 +24,7 @@ $configPath = Join-Path $testRoot 'strata-qwen4.json'
 $config = Get-Content -LiteralPath $configPath -Raw -Encoding UTF8 | ConvertFrom-Json
 if ($config.cwd -ne ($testRoot.Replace('\', '/') + '/strata-runtime/terminal/0.1.74')) { throw 'Generated paths are not portable.' }
 if ($config.effort -ne 'high' -or $config.qwen4_mtp_spec -ne 3 -or $config.qwen4_mtp_mode -ne 'on') { throw 'Reasoning/MTP profile changed.' }
+if ($config.host -ne '127.0.0.1' -or @($config.allowed_hosts) -notcontains 'host.docker.internal') { throw 'Loopback bind or Docker host name changed.' }
 $bytes = [IO.File]::ReadAllBytes($configPath)
 if ($bytes[0] -eq 0xef -and $bytes[1] -eq 0xbb -and $bytes[2] -eq 0xbf) { throw 'Generated JSON has a BOM.' }
 $before = (Get-FileHash -LiteralPath $configPath).Hash

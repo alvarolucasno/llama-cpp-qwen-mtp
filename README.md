@@ -86,6 +86,7 @@ sem redistribuir seus executáveis ou pesos.
 | Raciocínio | high |
 | Loop / visão | desligado / opcional, veja abaixo |
 | Host / porta | 127.0.0.1 / 8080 |
+| Nomes aceitos além de localhost e IPs | `host.docker.internal` |
 | Paralelismo | 1 |
 
 O campo genérico `drafting: "off"` é intencional nesta versão:
@@ -105,6 +106,21 @@ O setup preserva um JSON já existente. Um perfil com o mesmo nome pertencente a
 outro clone gera erro, sem sobrescrevê-lo; `configure-strata-qwen4.ps1 -Profile outro-nome`
 e `start-strata-qwen4.ps1 -Profile outro-nome` permitem usar um nome diferente.
 Para parar esse outro perfil, use `strata.cmd runtime stop --profile outro-nome --wait 60`.
+
+### Acesso a partir de contêineres Docker
+
+Um contêiner no Docker Desktop alcança a API em **http://host.docker.internal:8080/v1**.
+O Strata recusa com HTTP 403 os nomes de host que não conhece (proteção contra
+DNS rebinding) e aceita localhost e endereços IP. Por isso o template inclui
+`"allowed_hosts": ["host.docker.internal"]`. O servidor continua escutando somente
+em 127.0.0.1, sem exposição na rede local e sem chave de API.
+
+Uma instalação anterior a essa mudança mantém o JSON local sem a chave. Para adotá-la,
+pare o servidor, acrescente a linha ao `strata-qwen4.json` logo após `"host"` e inicie
+novamente; o Strata só lê a configuração ao iniciar. `configure-strata-qwen4.ps1 -Force`
+também traz a chave, mas restaura o template somente texto (veja a seção de imagens).
+Enquanto isso, o contêiner pode usar o IP do host no Docker Desktop
+(`getent hosts host.docker.internal` dentro do contêiner; em geral `192.168.65.254`).
 
 ## Habilitar leitura de imagens
 

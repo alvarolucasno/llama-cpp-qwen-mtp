@@ -21,6 +21,7 @@
   "log": "@ROOT@/strata-qwen4.engine.log",
   "lib_dirs": [],
   "host": "127.0.0.1",
+  "allowed_hosts": ["host.docker.internal"],
   "port": 8080,
   "drafting": "off",
   "effort": "high",
