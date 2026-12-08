@@ -1,0 +1,189 @@
+{
+    "date":  "2026-12-08",
+    "hardware":  {
+                     "gpu":  "NVIDIA RTX 3090 24 GB",
+                     "cpu":  "Intel Core i9-14900KF",
+                     "ram_gib":  128,
+                     "driver":  "621.24"
+                 },
+    "strata_release":  "0.2.29",
+    "control_and_engine":  "0.1.77",
+    "model":  "Qwen4-35B-A3B UD-IQ4_XS",
+    "benchmark_base_commit":  "8afd36c7aa96b93e82bbfd15e1fcdcac44d72cfc",
+    "request":  {
+                    "path":  "benchmarks/requests/262k.json",
+                    "sha256":  "ed25f4bb8cfcae96fc10dd92563446097bd76a98346225a211e72f8ecef505e2"
+                },
+    "conditions":  {
+                       "configured_context":  262144,
+                       "prompt_tokens":  257822,
+                       "generated_tokens":  4096,
+                       "total_tokens":  261918,
+                       "reasoning":  "high",
+                       "reasoning_budget_this_request":  1024,
+                       "temperature":  1,
+                       "top_p":  0.95,
+                       "top_k":  20,
+                       "seed":  4242,
+                       "kv":  "int8",
+                       "kv_gpu_resident_tokens":  32768,
+                       "vram_reserve_mib":  1280,
+                       "vision":  "CPU, 16 threads, 1024 image tokens; no image in these requests",
+                       "concurrency":  1,
+                       "fresh_engine_every_run":  true,
+                       "cached_prompt_tokens":  0,
+                       "order":  [
+                                     "mtp",
+                                     "dflash2",
+                                     "dflash2",
+                                     "mtp"
+                                 ],
+                       "same_non_drafter_engine_flags":  true
+                   },
+    "drafters":  {
+                     "mtp":  {
+                                 "precision":  "Q8_0",
+                                 "revision":  "400b9113d44de8dfb8541a690aebbeaf8f597d3b",
+                                 "depth":  3,
+                                 "spec_min_p":  0.5
+                             },
+                     "dflash2":  {
+                                     "revision":  "e2d573467f835d61d460885e34eb2b0fdd52f187",
+                                     "pack":  "Q4_0 selector",
+                                     "window":  6,
+                                     "confidence":  0.35,
+                                     "tap":  "block-input",
+                                     "fallback":  "none",
+                                     "draft_vocabulary":  "draft_vocab_latin.bin (automatic locale pt)"
+                                 }
+                 },
+    "averages":  [
+                     {
+                         "mode":  "mtp",
+                         "runs":  2,
+                         "generation_tps":  179.25,
+                         "prefill_tps":  3574,
+                         "wall_seconds":  95.097687549999989,
+                         "generation_seconds":  22.77995,
+                         "prefill_seconds":  72.15795,
+                         "end_to_end_output_tps":  43.090894916750727,
+                         "recall_passed_runs":  2
+                     },
+                     {
+                         "mode":  "dflash2",
+                         "runs":  2,
+                         "generation_tps":  186.9,
+                         "prefill_tps":  3562.2,
+                         "wall_seconds":  94.35368565,
+                         "generation_seconds":  21.822699999999998,
+                         "prefill_seconds":  72.37735,
+                         "end_to_end_output_tps":  43.41207154028762,
+                         "recall_passed_runs":  2
+                     }
+                 ],
+    "runs":  [
+                 {
+                     "mode":  "mtp",
+                     "run":  1,
+                     "prompt_tokens":  257822,
+                     "generated_tokens":  4096,
+                     "cached_prompt_tokens":  0,
+                     "prefill_tps":  3515.3,
+                     "prefill_seconds":  73.3425,
+                     "generation_tps":  172.7,
+                     "generation_seconds":  23.6133,
+                     "wall_seconds":  97.1152499,
+                     "end_to_end_output_tps":  42.176692169537425,
+                     "draft_proposed":  2982,
+                     "draft_accepted":  2284,
+                     "recall":  {
+                                    "INICIO":  true,
+                                    "FIM":  true,
+                                    "MEIO":  true
+                                },
+                     "finish_reason":  "length",
+                     "peak_vram_mib":  23096,
+                     "min_free_vram_mib":  1227
+                 },
+                 {
+                     "mode":  "dflash2",
+                     "run":  1,
+                     "prompt_tokens":  257822,
+                     "generated_tokens":  4096,
+                     "cached_prompt_tokens":  0,
+                     "prefill_tps":  3555.0,
+                     "prefill_seconds":  72.5237,
+                     "generation_tps":  184.4,
+                     "generation_seconds":  22.1133,
+                     "wall_seconds":  94.79338,
+                     "end_to_end_output_tps":  43.209768445855609,
+                     "draft_proposed":  3989,
+                     "draft_accepted":  2410,
+                     "recall":  {
+                                    "INICIO":  true,
+                                    "FIM":  true,
+                                    "MEIO":  true
+                                },
+                     "finish_reason":  "length",
+                     "peak_vram_mib":  22293,
+                     "min_free_vram_mib":  2030
+                 },
+                 {
+                     "mode":  "dflash2",
+                     "run":  2,
+                     "prompt_tokens":  257822,
+                     "generated_tokens":  4096,
+                     "cached_prompt_tokens":  0,
+                     "prefill_tps":  3569.4,
+                     "prefill_seconds":  72.231,
+                     "generation_tps":  189.4,
+                     "generation_seconds":  21.5321,
+                     "wall_seconds":  93.913991299999992,
+                     "end_to_end_output_tps":  43.614374634719631,
+                     "draft_proposed":  3990,
+                     "draft_accepted":  2492,
+                     "recall":  {
+                                    "INICIO":  true,
+                                    "FIM":  true,
+                                    "MEIO":  true
+                                },
+                     "finish_reason":  "length",
+                     "peak_vram_mib":  22247,
+                     "min_free_vram_mib":  2076
+                 },
+                 {
+                     "mode":  "mtp",
+                     "run":  2,
+                     "prompt_tokens":  257822,
+                     "generated_tokens":  4096,
+                     "cached_prompt_tokens":  0,
+                     "prefill_tps":  3632.7,
+                     "prefill_seconds":  70.9734,
+                     "generation_tps":  185.8,
+                     "generation_seconds":  21.9466,
+                     "wall_seconds":  93.0801252,
+                     "end_to_end_output_tps":  44.005097663964037,
+                     "draft_proposed":  3016,
+                     "draft_accepted":  2351,
+                     "recall":  {
+                                    "INICIO":  true,
+                                    "FIM":  true,
+                                    "MEIO":  true
+                                },
+                     "finish_reason":  "length",
+                     "peak_vram_mib":  23187,
+                     "min_free_vram_mib":  1136
+                 }
+             ],
+    "dflash2_vs_mtp":  {
+                           "mean_generation_tps_change_percent":  4.2677824267782426778242677800,
+                           "mean_wall_time_reduction_percent":  0.7823554064958849633553415600
+                       },
+    "limitations":  [
+                        "One synthetic near-limit prompt, two runs per drafter on one computer; no general speed guarantee.",
+                        "Output tokens include internal reasoning and visible answer; generation TPS excludes prefill.",
+                        "Three exact code recalls per request verify only this recall task, not broad long-context quality.",
+                        "Inference prompt cache was zero in every measured request; operating-system file caches were not cleared.",
+                        "The original main profile was restored after the comparison."
+                    ]
+}

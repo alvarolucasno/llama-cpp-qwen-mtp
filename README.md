@@ -298,7 +298,8 @@ São resultados deste prompt, com duas medições por candidato, sem garantia de
 para outros tipos de texto. A reserva local de VRAM era 1.280 MiB; o template portátil
 usa 512 MiB. Dados: [benchmarks/2026-12-08.json](benchmarks/2026-12-08.json).
 
-O DFlash2 também passou no teste de contexto próximo ao limite: **257.822 tokens
+Em uma validação individual anterior à comparação abaixo, o DFlash2 passou no teste
+de contexto próximo ao limite: **257.822 tokens
 de entrada + 4.096 de saída**, sem cache de entrada reaproveitado, raciocínio high
 com orçamento de 1.024 somente nessa requisição, e recuperação dos três códigos
 no início, meio e fim (**3/3**). Prefill: **3.655 tok/s**, geração: **185,9 tok/s**,
@@ -308,6 +309,39 @@ O teste curto de imagem identificou corretamente a versão na captura e retornou
 a conta solicitada, com o leitor na CPU. Esses testes verificam funcionamento;
 não constituem avaliação geral de qualidade. O modo deixado ativo nesta máquina
 foi DFlash2; o template do repositório continua escolhendo MTP por padrão.
+
+### Comparação direta com contexto quase cheio
+
+MTP atualizado e DFlash2 foram comparados no **mesmo motor 0.1.77**, com
+**257.822 tokens de entrada + 4.096 gerados = 261.918 de 262.144 tokens**.
+Raciocínio high, orçamento de raciocínio 1.024 somente na requisição, KV int8,
+32.768 tokens residentes na GPU e reserva efetiva de VRAM de 1.280 MiB.
+Foram duas rodadas por modo na ordem **MTP, DFlash2, DFlash2, MTP**, com processo
+novo e cache de entrada zero em todas elas. Os demais argumentos do motor e a
+requisição foram iguais; não havia imagens nem requisições concorrentes.
+
+| Drafter | Geração média | Prefill médio | Tempo total médio | Recuperação por rodada |
+|---|---:|---:|---:|---:|
+| MTP Q8_0 atualizado, profundidade 3 | 179,25 tok/s | 3.574,0 tok/s | 95,10 s | 3/3 |
+| DFlash2, janela 6, confiança 0,35 | **186,90 tok/s** | 3.562,2 tok/s | **94,35 s** | 3/3 |
+
+O DFlash2 teve média **4,27% maior na geração**, mas o tempo completo caiu apenas
+**0,78% (0,74 s)**. A leitura da entrada levou cerca de 72 s em ambos os modos.
+Contando essa leitura, a saída por segundo total foi 43,09 com MTP e 43,41 com
+DFlash2. A geração inclui raciocínio e resposta visível.
+
+As rodadas de geração foram MTP **172,7 / 185,8 tok/s** e DFlash2
+**184,4 / 189,4 tok/s**. Há sobreposição entre os resultados; duas medições de um
+único prompt não estabelecem vantagem geral. Os três códigos no início, meio e
+fim foram recuperados nas quatro rodadas, o que verifica somente essa tarefa.
+O maior uso de VRAM amostrado foi 23.187 MiB com MTP e 22.293 MiB com DFlash2,
+incluindo outros processos da GPU. Os caches de arquivos do Windows não foram
+limpos. Ao final, o perfil principal foi restaurado com DFlash2 e raciocínio high.
+
+Condições, rodadas, médias e versões dos drafters:
+[benchmarks/2026-12-08-context-262k.json](benchmarks/2026-12-08-context-262k.json).
+Para repetir, selecione cada modo com `set-strata-drafting.ps1`, reinicie entre
+rodadas e execute `scripts/benchmark.ps1 -Case 262k` na mesma ordem.
 
 ## Alternativa: llama.cpp
 
