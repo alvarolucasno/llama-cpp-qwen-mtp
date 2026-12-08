@@ -1,7 +1,7 @@
 # Qwen4 local no Windows: Strata e llama.cpp
 
 Scripts para instalar e executar **Qwen4-35B-A3B UD-IQ4_XS**, com versões e hashes fixos.
-O perfil principal usa **Strata 0.2.26 / motor 0.1.74, MTP Q8_0 com profundidade 3,
+O perfil padrão usa **Strata 0.2.29 / motor 0.1.77, MTP Q8_0 atualizado com profundidade 3,
 raciocínio high e contexto de 262.144 tokens**. Também há uma alternativa com llama.cpp.
 
 ## Requisitos do perfil principal
@@ -65,7 +65,10 @@ por SHA-256; se um arquivo completo estiver divergente, o script para e informa 
 4. Cria um hardlink do segundo shard sob o nome PLE esperado pelo Strata.
    O nome contém `Q4_K_XL`, mas **os bytes são os mesmos do segundo shard IQ4_XS**;
    não há outro download nem mudança de quantização.
-5. Converte o sidecar oficial **MTP Q8_0** da mesma revisão para `mtp-rt/`.
+5. Converte o sidecar oficial **MTP Q8_0 atualizado em 07/12** para o runtime
+   versionado `mtp-rt-400b9113/`. A revisão e o SHA do MTP são fixados separadamente
+   dos GGUF principais. O recibo `source.json` registra a origem e os hashes dos
+   arquivos convertidos; tamanho de arquivo sozinho não identifica a versão.
    O sidecar de download é removido após a conversão; os dois GGUF principais são mantidos.
 6. Gera `strata-qwen4.json` a partir de
    [strata-qwen4.template.json](strata-qwen4.template.json) e registra o perfil
@@ -89,10 +92,9 @@ sem redistribuir seus executáveis ou pesos.
 | Nomes aceitos além de localhost e IPs | `host.docker.internal` |
 | Paralelismo | 1 |
 
-O campo genérico `drafting: "off"` é intencional nesta versão:
-o adaptador Qwen4 ativa o MTP pelos campos `qwen4_mtp`, `qwen4_mtp_mode: "on"`
-e `qwen4_mtp_spec: 3`. Não substitua isso apenas por `drafting: "mtp"`.
-Confira o plano e o log do motor para confirmar os argumentos `--mtp` e `--spec 3`.
+O template usa `drafting: "mtp"`, com o caminho do runtime em `qwen4_mtp`,
+`qwen4_mtp_mode: "on"` e `qwen4_mtp_spec: 3`. Os scripts verificam o plano efetivo;
+confira também o log do motor para confirmar `--mtp` e `--spec 3`.
 
 O JSON local não é versionado. Para regenerá-lo após mover a instalação,
 pare o servidor e execute:
@@ -106,6 +108,68 @@ O setup preserva um JSON já existente. Um perfil com o mesmo nome pertencente a
 outro clone gera erro, sem sobrescrevê-lo; `configure-strata-qwen4.ps1 -Profile outro-nome`
 e `start-strata-qwen4.ps1 -Profile outro-nome` permitem usar um nome diferente.
 Para parar esse outro perfil, use `strata.cmd runtime stop --profile outro-nome --wait 60`.
+
+## Atualizar somente o MTP do Strata
+
+```powershell
+git pull
+# Ao migrar de uma versão anterior do Strata, prepare primeiro o runtime fixado:
+.\stop-strata-qwen4.cmd
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup-strata-qwen4.ps1 -WithVision
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\update-strata-mtp.ps1 -Restart
+```
+
+O script baixa apenas o sidecar Q8_0 de aproximadamente **2 GB**, verifica seu
+SHA-256, converte em uma pasta nova e preserva o runtime anterior para retorno.
+Não é necessário baixar os GGUF principais novamente nem refazer o trunk/pack.
+O MTP atual vem da revisão Unsloth `400b9113d44de8dfb8541a690aebbeaf8f597d3b`,
+que incorpora a atualização oficial de 07/12/2026. Os GGUF principais continuam
+na revisão original de `qwen4-model.json`; o Strata usa o MTP separado.
+
+Sem `-Restart`, o script prepara os arquivos e edita a configuração, deixando a
+aplicação para o próximo início do perfil. `-PrepareOnly` apenas prepara os arquivos.
+`-DraftTokens 2` ou `-DraftTokens 3` permite comparar as profundidades; sem essa
+opção, uma configuração existente mantém sua profundidade. O setup também aplica
+a versão do MTP declarada no manifesto, preservando os demais ajustes locais.
+
+O JSON anterior fica em `out/mtp-config-backups/`; para retornar, pare o Strata,
+restaure o JSON desse backup e inicie o perfil novamente. O diretório antigo
+`mtp-rt/` fica preservado. A atualização acima é do **Strata**: no preset alternativo
+do llama.cpp, os GGUF originais ainda contêm a cabeça MTP antiga. O Unsloth oferece
+um procedimento separado para atualizar a cabeça embutida.
+
+Fontes: [atualização oficial Qwen](https://huggingface.co/Qwen/Qwen4-35B-A3B/commit/e45bb9529f2e6c3f4c2c91984926a3e1619f296d)
+e [MTP e atualização dos GGUF pelo Unsloth](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/main/MTP/README.md).
+
+## Comparar ou selecionar DFlash2
+
+O release 0.2.29 também oferece DFlash2 para NVIDIA RTX 20 ou mais recente.
+O preset padrão continua MTP. Para selecionar DFlash2 em uma instalação pronta:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\set-strata-drafting.ps1 -Mode dflash2 -Restart
+
+# Retornar ao MTP atualizado:
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\set-strata-drafting.ps1 -Mode mtp -Restart
+```
+
+O script baixa o drafter RadixArk de 790 MB, na revisão fixada em
+`strata-release.json`, verifica os hashes e usa o conversor do Strata para preparar
+o pack de 223 MB. A opção DFlash2 usa janela 6, confiança 0,35 e um drafter por vez;
+os pesos MTP ficam disponíveis para voltar a esse modo. Há backup do JSON em
+`out/drafting-config-backups/`. Sem `-Restart`, a configuração é preparada sem
+iniciar o servidor. O script confere o plano do motor antes de aplicar a escolha.
+
+Em uma instalação nova, `setup-strata-qwen4.ps1 -WithVision -WithDflash2` prepara
+modelo, visão e DFlash2, sem iniciar o serviço. Depois use `start-strata-qwen4.cmd`.
+O perfil mantém o nome `qwen4-mtp-high` também quando DFlash2 é escolhido.
+Ganhos variam conforme o texto e o hardware; compare usando a mesma requisição.
+
+Para comparar sem reutilizar o cache de entrada, reinicie o runtime entre rodadas.
+`cache_prompt=false` na requisição não foi suficiente em todas as repetições do
+Strata; o script de benchmark rejeita uma execução cujo retorno informe cache.
+
+Referência: [Strata 0.2.29](https://github.com/Niko1221/Strata/releases/tag/v0.2.29).
 
 ### Acesso a partir de contêineres Docker
 
@@ -211,6 +275,39 @@ com orçamento de 1.024 e exige o perfil de contexto longo. Ambos solicitam 4.09
 tokens e desabilitam cache; os resultados, respostas e amostras de GPU vão para
 `out/benchmark-*`. O script não troca o motor nem sua configuração. Use `-BaseUri`
 para outra porta. Os arquivos em `benchmarks/requests/` contêm somente dados fictícios.
+
+## Medições da atualização em 08/12/2026
+
+RTX 3090 24 GB, mesmo prompt de **32.742 tokens**, **4.096 tokens de saída**,
+raciocínio desligado na requisição, contexto 262.144 e cache de entrada zerado.
+Os candidatos tiveram duas rodadas; o MTP antigo teve uma referência.
+
+| Motor | Drafter | Geração média | Prefill médio | Tempo total médio |
+|---|---|---:|---:|---:|
+| 0.1.74 | MTP anterior, profundidade 3 | 197,5 tok/s | 3.522,2 tok/s | 30,06 s |
+| 0.1.74 | MTP atualizado, profundidade 2 | 206,3 tok/s | 3.662,3 tok/s | 28,83 s |
+| 0.1.74 | MTP atualizado, profundidade 3 | 214,8 tok/s | 3.631,0 tok/s | 28,11 s |
+| 0.1.77 | MTP atualizado, profundidade 3 | 214,7 tok/s | 4.741,8 tok/s | 26,03 s |
+| 0.1.77 | DFlash2, janela 6, confiança 0,35 | **228,1 tok/s** | **4.809,5 tok/s** | **24,78 s** |
+
+No motor novo, a ordem foi MTP, DFlash2, DFlash2, MTP, com reinício entre rodadas.
+Uma repetição anterior que reutilizou 32.737 tokens de cache foi descartada e refeita.
+O DFlash2 foi aproximadamente **6,2% mais rápido na geração** e reduziu o tempo
+total em aproximadamente **4,8%** em relação ao MTP atualizado no mesmo motor.
+São resultados deste prompt, com duas medições por candidato, sem garantia de ganho
+para outros tipos de texto. A reserva local de VRAM era 1.280 MiB; o template portátil
+usa 512 MiB. Dados: [benchmarks/2026-12-08.json](benchmarks/2026-12-08.json).
+
+O DFlash2 também passou no teste de contexto próximo ao limite: **257.822 tokens
+de entrada + 4.096 de saída**, sem cache de entrada reaproveitado, raciocínio high
+com orçamento de 1.024 somente nessa requisição, e recuperação dos três códigos
+no início, meio e fim (**3/3**). Prefill: **3.655 tok/s**, geração: **185,9 tok/s**,
+tempo total: **92,64 s**. O pico amostrado de VRAM foi 22.024 MiB, com pelo menos
+2.299 MiB livres. Tokens de raciocínio entram na contagem de geração.
+O teste curto de imagem identificou corretamente a versão na captura e retornou
+a conta solicitada, com o leitor na CPU. Esses testes verificam funcionamento;
+não constituem avaliação geral de qualidade. O modo deixado ativo nesta máquina
+foi DFlash2; o template do repositório continua escolhendo MTP por padrão.
 
 ## Alternativa: llama.cpp
 

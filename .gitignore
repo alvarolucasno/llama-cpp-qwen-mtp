@@ -2,6 +2,7 @@ downloads/
 llama-bin-cuda*/
 strata-runtime/
 packs/
+dflash2/
 conversation-spill/
 models/
 *.log

@@ -49,13 +49,7 @@ if ($before -ne $after) {
 }
 Write-Host "Vision configured on CPU: up to $ImageTokens image tokens, $Threads threads."
 if ($Restart) {
-    $plan = Invoke-StrataJson $cli @('runtime', 'restart', '--profile', 'qwen4-mtp-high', '--allow-source-migration', '--plan')
-    $arguments = @('runtime', 'restart', '--profile', 'qwen4-mtp-high', '--allow-source-migration', '--startup-wait', '180')
-    foreach ($check in @(@('--if-profile-revision', 'current_profile_revision'), @('--if-owner-id', 'current_owner_id'), @('--if-instance-id', 'current_instance_id'), @('--if-source-sha256', 'candidate_source_sha256'))) {
-        $value = $plan.($check[1])
-        if ($value) { $arguments += @($check[0], [string]$value) }
-    }
-    $status = Invoke-StrataJson $cli $arguments
+    $status = Restart-StrataProfile $cli
     $status | ConvertTo-Json -Depth 8
 } else {
     Write-Host 'Restart to apply: powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\enable-strata-vision.ps1 -Restart'

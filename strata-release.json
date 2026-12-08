@@ -1,20 +1,36 @@
 {
-  "release": "0.2.26",
-  "terminal_version": "0.1.74",
-  "feed": "https://github.com/Niko1221/Strata/releases/download/v0.2.26",
+  "release": "0.2.29",
+  "terminal_version": "0.1.77",
+  "feed": "https://github.com/Niko1221/Strata/releases/download/v0.2.29",
   "installer_sha256": "231b6323ecd99b42ac645056a9c5d162b2e1610ad6d4a8956b24de996c86dde9",
   "engine": {
-    "name": "strata-q4-lite-0.1.74-windows-x86_64-cuda-cuda13.tar.gz",
-    "sha256": "11ed1b77d2142d684bb708d76c8168f39290473fb99845c8091d799025c708dd"
+    "name": "strata-q4-lite-0.1.77-windows-x86_64-cuda-cuda13.tar.gz",
+    "sha256": "01fadbf3d2e33d00c9a1be936c80a99563525a59e82b1d6fd6141341fc52b808"
   },
   "mtp": {
+    "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+    "revision": "400b9113d44de8dfb8541a690aebbeaf8f597d3b",
+    "runtime": "mtp-rt-400b9113",
     "path": "MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf",
     "size": 2006805984,
-    "sha256": "397b01d27efe1fc0f3f53bafb33f9d4f065cb1c22d7e4b5d042823e03b571f89"
+    "sha256": "09ee7bbed8eb6e8108c4d5eadbfb34f24e899a74ebae65a6675e7b0d660d7cf6"
   },
   "vision": {
     "path": "mmproj-BF16.gguf",
     "size": 902822144,
     "sha256": "db3ccef727493272bd338ca87a3e186caaf5fe442118de1c561f7e07ac15a70e"
+  },
+  "dflash2": {
+    "repository": "RadixArk/Qwen4-35B-A3B-Dflash2",
+    "revision": "e2d573467f835d61d460885e34eb2b0fdd52f187",
+    "files": [
+      { "name": "config.json", "size": 2072, "sha256": "62812584d0cb5a1824a8141d7996cd546a97df952fe785a8e6e0c07e96a0801f" },
+      { "name": "model.safetensors", "size": 790326352, "sha256": "50dd263ecee4e8e8ec26c1a7c3d3b9630450305483c35cad2f4b60cb7ad3dc9d" }
+    ],
+    "pack": "qwen4-35b-a3b-dflash2.q4_0-selq4.pack",
+    "pack_size": 222655488,
+    "pack_sha256": "5998c27230a728413d0011a3f9522ea9f856b1ccd8d7f078c4a3335b62ff008b",
+    "window": 6,
+    "confidence": 0.35
   }
 }

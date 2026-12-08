@@ -69,7 +69,7 @@ try {
     Write-Utf8File (Join-Path $OutputDirectory 'result.json') $resultJson
     Write-Output $resultJson
     if (-not $t) { throw 'Server omitted timings: generation TPS cannot be measured from wall time alone.' }
-    if ($t.cache_n -gt 0) { throw 'Prompt cache was reused; compare this run separately.' }
+    if ($t.cache_n -gt 0) { throw 'Prompt cache was reused; discard this run and restart the runtime before repeating.' }
     if ($response.usage.completion_tokens -lt 2048) { throw 'Too few tokens for a sustained generation measurement.' }
     if ($recall -and @($recall.Values | Where-Object { -not $_ }).Count -gt 0) { throw 'Long-context recall failed. Inspect result.json.' }
 } finally {

@@ -1,4 +1,4 @@
-param([switch] $Plan, [switch] $WithVision)
+param([switch] $Plan, [switch] $WithVision, [switch] $WithDflash2)
 $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot "scripts/common.ps1")
 $root = $PSScriptRoot
@@ -10,9 +10,9 @@ $python = Join-Path $bundle "python/python.exe"
 $folder = Join-Path $root "models/qwen4/UD-IQ4_XS"
 $pack = Join-Path $root "packs/qwen4-35b-a3b-ud-iq4_xs"
 $trunk = Join-Path $folder "trunk40-UD-IQ4_XS.gguf"
-$mtp = Join-Path $folder "mtp-rt"
+$mtp = Join-Path $folder $release.mtp.runtime
 $downloads = Join-Path $root "downloads/strata"
-$enginePath = Join-Path $env:LOCALAPPDATA "Strata/components/shapes/q4_lite/engine/0.1.74-windows-x86_64-cuda-cuda13/strata.exe"
+$enginePath = Join-Path $env:LOCALAPPDATA "Strata/components/shapes/q4_lite/engine/$($release.terminal_version)-windows-x86_64-cuda-cuda13/strata.exe"
 $targets = @(
     @{ Path = $trunk; Size = [long]19922402432 },
     @{ Path = (Join-Path $pack 'dense.bin'); Size = [long]809652736 },
@@ -33,6 +33,7 @@ foreach ($target in $spaceTargets) {
 if (-not (Test-Path -LiteralPath $python)) { $needed += 2GB }
 if (-not (Test-Path -LiteralPath $enginePath)) { $needed += 2GB }
 if (-not (Test-Path -LiteralPath (Join-Path $mtp 'dense.bin'))) { $needed += [long]$release.mtp.size }
+if ($WithDflash2 -and -not (Test-Path -LiteralPath (Join-Path $root ('dflash2/' + $release.dflash2.pack)))) { $needed += 2GB }
 $free = (Get-Item -LiteralPath $root).PSDrive.Free
 Write-Host ("Strata {0}, terminal/engine {1}, Qwen4 {2}, MTP Q8_0." -f $release.release, $release.terminal_version, $model.quantization)
 Write-Host ("Estimated additional space including reserve: {0:N1} GiB; free: {1:N1} GiB." -f ($needed / 1GB), ($free / 1GB))
@@ -54,7 +55,7 @@ Get-Command curl.exe -ErrorAction Stop | Out-Null
 & (Join-Path $root 'setup.ps1') -SkipBinaries
 
 if (-not (Test-Path -LiteralPath $python) -or -not (Test-Path -LiteralPath $cli)) {
-    $installer = Join-Path $downloads 'install-v0.2.26.ps1'
+    $installer = Join-Path $downloads "install-v$($release.release).ps1"
     Get-VerifiedDownload "$($release.feed)/install.ps1" $installer $release.installer_sha256
     $saved = @{}
     foreach ($key in @('STRATA_FEED', 'STRATA_DATA_DIR', 'STRATA_NO_PATH')) { $saved[$key] = [Environment]::GetEnvironmentVariable($key, 'Process') }
@@ -108,24 +109,14 @@ if (-not (Test-Path -LiteralPath $expertProfile) -or (Get-Item -LiteralPath $exp
     try { Invoke-Preparation @('-c', 'import sys; from pathlib import Path; from strata_control import qwen4_family; qwen4_family.write_uniform_profile(Path(sys.argv[1]))', $expertProfile) }
     finally { Pop-Location }
 }
-$mtpReady = $true
-foreach ($file in @(@('dense.bin', 1148401664), @('experts.bin', 855638016), @('dense.txt', 1773), @('experts.txt', 93))) {
-    $path = Join-Path $mtp $file[0]
-    if (-not (Test-Path -LiteralPath $path) -or (Get-Item -LiteralPath $path).Length -ne $file[1]) { $mtpReady = $false }
-}
-if (-not $mtpReady) {
-    $sidecar = Join-Path $downloads 'mtp-Qwen4-35B-A3B-Q8_0.gguf'
-    $url = "https://huggingface.co/$($model.repository)/resolve/$($model.revision)/$($release.mtp.path)"
-    Get-VerifiedDownload $url $sidecar $release.mtp.sha256 $release.mtp.size
-    Invoke-Preparation @((Join-Path $bundle 'tools/mtp_qwen4_rt.py'), '--gguf', $sidecar, '--out', $mtp)
-    # Only this verified source can be re-downloaded; keep both main GGUF shards.
-    Remove-Item -LiteralPath $sidecar
-}
+& (Join-Path $root 'update-strata-mtp.ps1') -PrepareOnly
 foreach ($target in $targets) {
     if (-not (Test-Path -LiteralPath $target.Path) -or (Get-Item -LiteralPath $target.Path).Length -ne $target.Size) {
         throw "Prepared file is incomplete: $($target.Path)"
     }
 }
 & (Join-Path $root 'configure-strata-qwen4.ps1')
+& (Join-Path $root 'update-strata-mtp.ps1')
 if ($WithVision) { & (Join-Path $root 'enable-strata-vision.ps1') }
+if ($WithDflash2) { & (Join-Path $root 'set-strata-drafting.ps1') -Mode dflash2 }
 Write-Host 'Ready. Start with .\start-strata-qwen4.cmd; open http://127.0.0.1:8080.'

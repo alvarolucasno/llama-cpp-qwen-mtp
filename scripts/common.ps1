@@ -50,3 +50,21 @@ function Invoke-StrataJson {
     if ($value.ok -eq $false) { throw "Strata rejected the operation: $($result -join [Environment]::NewLine)" }
     return $value
 }
+
+function Restart-StrataProfile {
+    param([string] $Cli, [string] $Profile = 'qwen4-mtp-high')
+    $raw = & $Cli runtime status --profile $Profile --output json
+    $status = ($raw -join [Environment]::NewLine) | ConvertFrom-Json
+    if ($status.state -in @('stopped', 'stale')) {
+        # restart requires an owned live instance; start also recovers a stale owner.
+        return Invoke-StrataJson $Cli @('runtime','start','--profile',$Profile,'--wait','180')
+    }
+    if ($status.ok -eq $false) { throw "Cannot determine runtime state: $($raw -join [Environment]::NewLine)" }
+    $plan = Invoke-StrataJson $Cli @('runtime','restart','--profile',$Profile,'--allow-source-migration','--plan')
+    $arguments = @('runtime','restart','--profile',$Profile,'--allow-source-migration','--startup-wait','180')
+    foreach ($check in @(@('--if-profile-revision','current_profile_revision'),@('--if-owner-id','current_owner_id'),@('--if-instance-id','current_instance_id'),@('--if-source-sha256','candidate_source_sha256'))) {
+        $value = $plan.($check[1])
+        if ($value) { $arguments += @($check[0],[string]$value) }
+    }
+    return Invoke-StrataJson $Cli $arguments
+}

@@ -12,9 +12,12 @@ if (-not $OutputPath) { $OutputPath = Join-Path $Root "strata-qwen4.json" }
 $OutputPath = [IO.Path]::GetFullPath($OutputPath)
 if (-not (Test-Path -LiteralPath $OutputPath) -or $Force) {
     $template = Get-Content -LiteralPath (Join-Path $PSScriptRoot "strata-qwen4.template.json") -Raw -Encoding UTF8
+    $release = Get-Content -LiteralPath (Join-Path $PSScriptRoot "strata-release.json") -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($release.mtp.runtime -notmatch '^mtp-rt-[a-f0-9]{8}$') { throw 'Invalid MTP runtime name in release manifest.' }
+    if ($release.terminal_version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid terminal version in release manifest.' }
     # JSON-escape the replacement, including unusual but valid folder names.
     $jsonRoot = ConvertTo-Json -InputObject $Root.Replace('\', '/') -Compress
-    $config = $template.Replace('@ROOT@', $jsonRoot.Substring(1, $jsonRoot.Length - 2))
+    $config = $template.Replace('@ROOT@', $jsonRoot.Substring(1, $jsonRoot.Length - 2)).Replace('@MTP_RUNTIME@', $release.mtp.runtime).Replace('@STRATA_VERSION@', $release.terminal_version)
     $null = $config | ConvertFrom-Json
     if (-not (Test-Path -LiteralPath (Split-Path -Parent $OutputPath))) {
         throw "Output folder does not exist: $OutputPath"

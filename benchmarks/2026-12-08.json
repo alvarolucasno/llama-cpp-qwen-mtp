@@ -1,0 +1,239 @@
+{
+  "date": "2026-12-08",
+  "hardware": {
+    "ram_gib": 128,
+    "gpu": "NVIDIA RTX 3090 24 GB",
+    "cpu": "Intel Core i9-14900KF"
+  },
+  "model": "Qwen4-35B-A3B UD-IQ4_XS",
+  "conditions": {
+    "prompt_tokens": 32742,
+    "vision": "CPU",
+    "reasoning": "off",
+    "vram_reserve_mib": 1280,
+    "kv_resident": 32768,
+    "kv": "int8",
+    "generated_tokens": 4096,
+    "context": 262144,
+    "parallel": 1,
+    "prompt_cache_tokens": 0
+  },
+  "mtp_update": {
+    "strata": "0.2.26",
+    "engine": "0.1.74",
+    "runs": [
+      {
+        "mode": "old3",
+        "run": 1,
+        "prompt_tokens": 32742,
+        "generated_tokens": 4096,
+        "cached_tokens": 0,
+        "prefill_tps": 3522.2,
+        "generation_tps": 197.5,
+        "wall_seconds": 30.0572396,
+        "draft_proposed": 2566,
+        "draft_accepted": 1971
+      },
+      {
+        "mode": "new3",
+        "run": 1,
+        "prompt_tokens": 32742,
+        "generated_tokens": 4096,
+        "cached_tokens": 0,
+        "prefill_tps": 3649.1,
+        "generation_tps": 213.4,
+        "wall_seconds": 28.1866593,
+        "draft_proposed": 3192,
+        "draft_accepted": 2229
+      },
+      {
+        "mode": "new2",
+        "run": 1,
+        "prompt_tokens": 32742,
+        "generated_tokens": 4096,
+        "cached_tokens": 0,
+        "prefill_tps": 3695.8,
+        "generation_tps": 204.4,
+        "wall_seconds": 28.9222567,
+        "draft_proposed": 2308,
+        "draft_accepted": 1765
+      },
+      {
+        "mode": "new2",
+        "run": 2,
+        "prompt_tokens": 32742,
+        "generated_tokens": 4096,
+        "cached_tokens": 0,
+        "prefill_tps": 3628.8,
+        "generation_tps": 208.1,
+        "wall_seconds": 28.7296095,
+        "draft_proposed": 2211,
+        "draft_accepted": 1784
+      },
+      {
+        "mode": "new3",
+        "run": 2,
+        "prompt_tokens": 32742,
+        "generated_tokens": 4096,
+        "cached_tokens": 0,
+        "prefill_tps": 3612.8,
+        "generation_tps": 216.1,
+        "wall_seconds": 28.0366647,
+        "draft_proposed": 3142,
+        "draft_accepted": 2235
+      }
+    ],
+    "updated_revision": "400b9113d44de8dfb8541a690aebbeaf8f597d3b",
+    "averages": [
+      {
+        "variant": "old3",
+        "runs": 1,
+        "generation_tps": 197.5,
+        "prefill_tps": 3522.2,
+        "wall_seconds": 30.0572396
+      },
+      {
+        "variant": "new2",
+        "runs": 2,
+        "generation_tps": 206.25,
+        "prefill_tps": 3662.3,
+        "wall_seconds": 28.8259331
+      },
+      {
+        "variant": "new3",
+        "runs": 2,
+        "generation_tps": 214.75,
+        "prefill_tps": 3630.95,
+        "wall_seconds": 28.111662
+      }
+    ],
+    "excluded_repeat": {
+      "reason": "Discarded because prompt cache was reused; repeated with a freshly started engine.",
+      "cached_tokens": 32737
+    },
+    "previous_revision": "85a51187d937d87d799be9a10fa30732ee31432c"
+  },
+  "drafter_comparison": {
+    "dflash2_confidence": 0.35,
+    "order": [
+      "mtp",
+      "dflash2",
+      "dflash2",
+      "mtp"
+    ],
+    "averages": [
+      {
+        "mode": "mtp",
+        "runs": 2,
+        "generation_tps": 214.7,
+        "prefill_tps": 4741.8,
+        "wall_seconds": 26.029469149999997
+      },
+      {
+        "mode": "dflash2",
+        "runs": 2,
+        "generation_tps": 228.10000000000002,
+        "prefill_tps": 4809.5,
+        "wall_seconds": 24.7835302
+      }
+    ],
+    "engine": "0.1.77",
+    "fresh_engine_every_run": true,
+    "strata": "0.2.29",
+    "mtp_depth": 3,
+    "runs": [
+      {
+        "mode": "mtp",
+        "run": 1,
+        "prompt_tokens": 32742,
+        "generated_tokens": 4096,
+        "cached_tokens": 0,
+        "prefill_tps": 4674.8,
+        "generation_tps": 221.5,
+        "wall_seconds": 25.5223992,
+        "draft_proposed": 2992,
+        "draft_accepted": 2378
+      },
+      {
+        "mode": "dflash2",
+        "run": 1,
+        "prompt_tokens": 32742,
+        "generated_tokens": 4096,
+        "cached_tokens": 0,
+        "prefill_tps": 4795.8,
+        "generation_tps": 227.8,
+        "wall_seconds": 24.826715,
+        "draft_proposed": 4337,
+        "draft_accepted": 2418
+      },
+      {
+        "mode": "dflash2",
+        "run": 2,
+        "prompt_tokens": 32742,
+        "generated_tokens": 4096,
+        "cached_tokens": 0,
+        "prefill_tps": 4823.2,
+        "generation_tps": 228.4,
+        "wall_seconds": 24.7403454,
+        "draft_proposed": 4339,
+        "draft_accepted": 2416
+      },
+      {
+        "mode": "mtp",
+        "run": 2,
+        "prompt_tokens": 32742,
+        "generated_tokens": 4096,
+        "cached_tokens": 0,
+        "prefill_tps": 4808.8,
+        "generation_tps": 207.9,
+        "wall_seconds": 26.5365391,
+        "draft_proposed": 3115,
+        "draft_accepted": 2194
+      }
+    ],
+    "dflash2_window": 6
+  },
+  "selected_drafting": "dflash2",
+  "limitations": [
+    "One synthetic prompt on one computer, with two runs per candidate and one old-head baseline.",
+    "Generation TPS excludes prefill; wall time includes it.",
+    "No broad quality evaluation or general speed guarantee.",
+    "MTP and DFlash2 are mutually exclusive during these runs.",
+    "The current profile uses 1280 MiB VRAM reserve; the portable template uses 512 MiB."
+  ],
+  "context_test": {
+    "mode": "dflash2",
+    "window": 6,
+    "configured_context": 262144,
+    "prompt_tokens": 257822,
+    "generated_tokens": 4096,
+    "total_tokens": 261918,
+    "cached_prompt_tokens": 0,
+    "reasoning": "high",
+    "reasoning_budget_for_this_request": 1024,
+    "prefill_tps": 3655.0,
+    "prefill_seconds": 70.5398,
+    "generation_tps": 185.9,
+    "generation_seconds": 21.9349,
+    "wall_seconds": 92.638646,
+    "output_tokens_per_wall_second": 44.214808579995875,
+    "recall_correct": 3,
+    "recall_total": 3,
+    "finish_reason": "length",
+    "peak_vram_mib": 22024.0,
+    "min_free_vram_mib": 2299.0,
+    "interrupted_attempt": "First attempt interrupted by a Windows Start Menu restart, event1074. Rerun completed; no result from interrupted attempt used."
+  },
+  "vision_smoke": {
+    "encoder": "CPU",
+    "threads": 16,
+    "max_image_tokens": 1024,
+    "mode": "dflash2",
+    "result": "Correctly identified the profile name and Strata v0.2.29 in an attached screenshot, and returned 391 for17x23.",
+    "wall_seconds": 5.6328432,
+    "prompt_tokens": 789,
+    "completion_tokens": 165,
+    "reasoning_tokens": 123,
+    "finish_reason": "stop"
+  }
+}

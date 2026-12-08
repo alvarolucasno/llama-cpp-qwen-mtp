@@ -14,7 +14,7 @@
     "--spec", "3",
     "--kv-resident", "32768"
   ],
-  "cwd": "@ROOT@/strata-runtime/terminal/0.1.74",
+  "cwd": "@ROOT@/strata-runtime/terminal/@STRATA_VERSION@",
   "tokenizer": "@ROOT@/packs/qwen4-35b-a3b-ud-iq4_xs/tokenizer",
   "model_name": "qwen4-35b-a3b-ud-iq4_xs",
   "arch": "qwen4exp_q4_lite",
@@ -23,7 +23,7 @@
   "host": "127.0.0.1",
   "allowed_hosts": ["host.docker.internal"],
   "port": 8080,
-  "drafting": "off",
+  "drafting": "mtp",
   "effort": "high",
   "thinking": "on",
   "gpu": 0,
@@ -32,7 +32,7 @@
   "open_browser": false,
   "user_args": ["--spec", "3", "--kv-resident", "32768"],
   "launch_set": ["--kv-resident", "--spec"],
-  "qwen4_mtp": "@ROOT@/models/qwen4/UD-IQ4_XS/mtp-rt",
+  "qwen4_mtp": "@ROOT@/models/qwen4/UD-IQ4_XS/@MTP_RUNTIME@",
   "qwen4_mtp_mode": "on",
   "qwen4_mtp_spec": 3
 }
